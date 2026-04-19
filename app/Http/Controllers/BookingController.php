@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Booking;
+use App\Models\Court;
+use App\Models\TimeSlot;
 
 class BookingController extends Controller
 {
@@ -13,6 +16,48 @@ class BookingController extends Controller
     public function index()
     {
         //
+    }
+
+    public function availability(Request $request)
+    {
+        $request->validate([
+            'date' => 'required|date',
+        ]);
+        $date = $request->date;
+        $courts = Court::all();
+        $timeSlots = TimeSlot::all();
+        $bookings = Booking::where('booking_date', $date)->get();
+
+        $availability = [];
+
+        foreach ($courts as $court) {
+            $courtAvailability = [];
+
+            foreach ($timeSlots as $slot) {
+                $isBooked = $bookings->where('court_id', $court->id)
+                                     ->where('time_slot_id', $slot->id)
+                                     ->count() > 0;
+
+                $courtAvailability[] = [
+                    'time_slot_id' => $slot->id,
+                    'start_time' => $slot->start_time,
+                    'end_time' => $slot->end_time,
+                    'price' => $slot->price,
+                    'available' => $isBooked,
+                ];
+            }
+
+            $availability[] = [
+                'court_id' => $court->id,
+                'court_name' => 'Court ' . $court->id,
+                'slots' => $courtAvailability,
+            ];
+        }
+
+        return response()->json([
+            'date' => $date,
+            'availability' => $availability
+        ]);
     }
 
     /**

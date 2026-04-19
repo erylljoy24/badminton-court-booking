@@ -7,6 +7,8 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Database\Seeders\UserSeeder;
+use Database\Seeders\CourtSeeder;
+use Database\Seeders\TimeSlotSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -17,10 +19,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         $this->call([
             UserSeeder::class,
+            CourtSeeder::class,
+            TimeSlotSeeder::class,
         ]);
     }
 }
