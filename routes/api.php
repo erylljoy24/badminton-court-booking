@@ -10,6 +10,7 @@ use App\Http\Controllers\PaymentController;
 
 
 Route::get('/bookings/availability', [BookingController::class, 'availability']);
+Route::post('/bookings/reservation', [BookingController::class, 'createBooking']);
 Route::apiResource('courts', CourtController::class);
 Route::apiResource('time-slots', TimeSlotController::class);
 Route::apiResource('bookings', BookingController::class);

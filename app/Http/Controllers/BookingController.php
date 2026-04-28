@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Booking;
@@ -32,18 +33,21 @@ class BookingController extends Controller
 
         foreach ($courts as $court) {
             $courtAvailability = [];
-
+            
             foreach ($timeSlots as $slot) {
+                
                 $isBooked = $bookings->where('court_id', $court->id)
                                      ->where('time_slot_id', $slot->id)
                                      ->count() > 0;
-
+                if($court->id == 1 && $slot->id == 2){
+                    Log::info("Court ID: {$court->id}, Time Slot ID: {$slot->id}, Is Booked: " . ($isBooked ? 'Yes' : 'No'));
+                }
                 $courtAvailability[] = [
                     'time_slot_id' => $slot->id,
                     'start_time' => $slot->start_time,
                     'end_time' => $slot->end_time,
                     'price' => $slot->price,
-                    'available' => $isBooked,
+                    'available' => !$isBooked,
                 ];
             }
 
@@ -60,12 +64,26 @@ class BookingController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function createBooking(Request $request)
     {
-        //
+        $request->validate([
+            'court_id' => 'required|exists:courts,id',
+            'time_slot_id' => 'required|exists:time_slots,id',
+            'booking_date' => 'required|date',
+        ]);
+
+        $booking = Booking::create([
+            'user_id' => $request->user_id,
+            'court_id' => $request->court_id,
+            'time_slot_id' => $request->time_slot_id,
+            'booking_date' => $request->booking_date,
+            'total_price' => $request->total_price,
+        ]);
+
+        return response()->json([
+            'message' => 'Booking created successfully',
+            'booking' => $booking
+        ], 201);
     }
 
     /**
